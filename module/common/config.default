@@ -1,0 +1,12 @@
+# Galaxy FastCharge persistent configuration (KEY='value')
+# All temperatures are in 0.1 C (e.g. 440 = 44.0 C)
+
+ENABLED='1'
+HANDOVER_TEMP='450'
+RECOVERY_HYST='20'
+PREVENT_SYS_THROTTLE='1'
+BYPASS_MODE='0'
+BYPASS_MIN_SOC='20'
+SPOOF_LCD_OFF='1'
+SKIP_SWELLING_42C='1'
+POLL_CHARGING='2'

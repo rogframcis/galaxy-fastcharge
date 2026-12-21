@@ -1,0 +1,6 @@
+id=s25u_fastcharge
+name=Galaxy 亮屏快充 & 真实温控接管
+version=v1.4.0
+versionCode=140
+author=rogframcis
+description=三星 Galaxy 通用 (sec_battery: S21-S25 / Fold / Flip / Tab) 亮屏满血快充模块：自动适配电流单位(mA/µA)与充放IC，原生C事件驱动（不插电0%CPU深度休眠，PSS约0.2MB），保留100%真实温度，超温自动交还原厂保护，支持指定应用自动旁路供电与KSU WebUI。

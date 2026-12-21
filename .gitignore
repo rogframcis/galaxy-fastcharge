@@ -1,0 +1,11 @@
+# Built artifacts
+module/bin/
+out/
+dist/
+*.zip
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp

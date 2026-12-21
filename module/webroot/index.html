@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Galaxy 亮屏快充</title>
+  <link rel="stylesheet" href="styles.css?v=140" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="title-wrap">
+        <div class="title-row">
+          <h1>Galaxy 亮屏快充</h1>
+          <span class="chip" id="deviceChip">Galaxy</span>
+        </div>
+        <div class="subtitle" id="statusReason">正在读取实时硬件遥测...</div>
+      </div>
+      <label class="switch master-switch" title="总开关">
+        <input type="checkbox" id="enabledToggle" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <!-- Mode Banner -->
+    <section class="banner" id="modeBanner" data-mode="IDLE">
+      <div class="banner-left">
+        <span class="dot" id="modeDot"></span>
+        <div>
+          <div class="banner-title" id="modeTitle">读取中</div>
+          <div class="banner-sub" id="modeSub">100% 保留真实硬件温度 · 超温自动交还原厂</div>
+        </div>
+      </div>
+      <span class="badge" id="dcBadge">未直充</span>
+    </section>
+
+    <!-- Hero Power & Real Temp Card -->
+    <section class="card hero-card">
+      <div class="power-grid">
+        <div class="power-main">
+          <div class="label">实时功率</div>
+          <div class="big-num"><span id="powerW">0.0</span><span class="unit">W</span></div>
+          <div class="meta-line" id="powerDetail">-- V · -- mA</div>
+        </div>
+        <div class="power-side">
+          <div class="mini-stat">
+            <span class="label">电量</span>
+            <span class="val" id="socVal">--%</span>
+          </div>
+          <div class="mini-stat">
+            <span class="label">充电类型</span>
+            <span class="val" id="chgTypeVal">--</span>
+          </div>
+          <div class="mini-stat">
+            <span class="label">SIOP / LRP</span>
+            <span class="val" id="siopLrpVal">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Negotiated Charging Protocol Strip -->
+      <div class="proto-strip">
+        <div class="proto-head">
+          <span class="label">协商充电协议</span>
+          <span class="proto-raw" id="protoRawTag">NONE</span>
+        </div>
+        <div class="proto-name" id="protoNameVal">未连接充电器</div>
+        <div class="proto-sub" id="protoSubVal">插入充电器后自动识别 PD / PPS / AFC / QC / 无线协议</div>
+      </div>
+
+      <!-- Real Battery Temperature Bar -->
+      <div class="temp-hero">
+        <div class="temp-hero-head">
+          <div>
+            <span class="label">真实电池温度</span>
+            <span class="real-tag">ADC 原始值 · 未伪造</span>
+          </div>
+          <div class="temp-big" id="batTempVal">--.-°C</div>
+        </div>
+        <div class="temp-bar-wrap">
+          <div class="temp-bar-track">
+            <div class="temp-bar-fill" id="tempBarFill" style="width: 0%"></div>
+            <div class="temp-marker" id="handoverMarker" style="left: 85%"></div>
+            <div class="temp-marker hard" style="left: 91%" title="46.5°C 硬熔断"></div>
+          </div>
+          <div class="temp-scale">
+            <span>25°C</span>
+            <span id="markerLabel">交还原厂 45.0°C</span>
+            <span>硬熔断 46.5°C</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Sensor Sub Grid -->
+      <div class="sensor-grid">
+        <div class="sensor-tile">
+          <div class="s-label">机身估算 SKIN</div>
+          <div class="s-val" id="skinTempVal">--.-°C</div>
+        </div>
+        <div class="sensor-tile">
+          <div class="s-label" id="dchgLabel">直充 IC</div>
+          <div class="s-val" id="dchgTempVal">--.-°C</div>
+        </div>
+        <div class="sensor-tile">
+          <div class="s-label" id="chgLabel">主充 IC</div>
+          <div class="s-val" id="chgTempVal">--.-°C</div>
+        </div>
+        <div class="sensor-tile">
+          <div class="s-label">USB-C 接口</div>
+          <div class="s-val" id="usbTempVal">--.-°C</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Presets -->
+    <section class="card">
+      <div class="card-title">快捷档位</div>
+      <div class="preset-row">
+        <button class="preset-btn" data-preset="balanced">
+          <span class="p-name">均衡长寿</span>
+          <span class="p-desc">42.0°C 交还原厂</span>
+        </button>
+        <button class="preset-btn" data-preset="full">
+          <span class="p-name">满血快充</span>
+          <span class="p-desc">45.0°C 交还原厂</span>
+        </button>
+        <button class="preset-btn" data-preset="extreme">
+          <span class="p-name">极速激进</span>
+          <span class="p-desc">46.0°C 交还原厂</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Thermal Handover & Anti-Throttle Settings -->
+    <section class="card">
+      <div class="card-title">温控接管与防降频策略</div>
+
+      <div class="range-group">
+        <div class="range-head">
+          <span>交还原厂温度阈值（真实电池）</span>
+          <strong class="accent" id="handoverValText">45.0°C</strong>
+        </div>
+        <input type="range" id="handoverSlider" min="380" max="460" step="5" value="450" />
+        <div class="range-hint">低于此温度全速放行；达到后立即交还原厂温控（硬熔断 46.5°C / USB 48°C / IC 62°C 始终生效）</div>
+      </div>
+
+      <div class="range-group">
+        <div class="range-head">
+          <span>降温恢复温差（防频繁抖动）</span>
+          <strong id="hystValText">2.0°C（降至 43.0°C 恢复）</strong>
+        </div>
+        <input type="range" id="hystSlider" min="10" max="40" step="5" value="20" />
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="t-title">防系统框架降频 (ThermalService)</div>
+          <div class="t-desc">保留真实温度上报，阈值内锁定框架状态为 Normal，超温立即 reset 交还原厂</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sysThrottleToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="t-title">亮屏按息屏充电策略 (lcd=0)</div>
+          <div class="t-desc">仅同步给 sec_battery 驱动以解除亮屏限流，不影响屏幕显示</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="spoofLcdToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="t-title">阈值 &gt; 42°C 时跳过内核 42°C 限流</div>
+          <div class="t-desc">通过 batt_swelling_control 放行 42°C 鼓包停充，绝不伪造电池温度</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="skipSwellingToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="saveConfigBtn">保存并立即生效</button>
+        <button class="btn danger-outline" id="restoreNowBtn">立即交还原厂</button>
+      </div>
+    </section>
+
+    <!-- Native PD Bypass Charging Card (3 modes + Per-App Picker) -->
+    <section class="card">
+      <div class="card-title no-mb">原生旁路供电 (pass_through)</div>
+      <div class="t-desc">边玩边充时由 PD/PPS 充电头直接给主板供电，跳过电池大幅降温；不插电时严格 0% CPU 不检测前台</div>
+
+      <div class="seg-row" id="bypassModeSeg">
+        <button class="seg-btn active" data-mode="0">关闭</button>
+        <button class="seg-btn" data-mode="2">指定应用</button>
+        <button class="seg-btn" data-mode="1">全局开启</button>
+      </div>
+
+      <div class="bypass-status" id="bypassStatusRow">
+        <span>内核实际状态：<strong id="bypassKernelState">未激活 (0)</strong></span>
+        <span class="muted" id="bypassHint">需插入 PD/PPS 充电器且电量 ≥ 20%</span>
+      </div>
+
+      <!-- Per-App Bypass Panel -->
+      <div class="app-panel" id="bypassAppPanel">
+        <div class="app-panel-head">
+          <span>已选旁路应用（<strong id="selectedAppCount">0</strong>）</span>
+          <button class="btn ghost sm" id="togglePickerBtn">选择已装应用</button>
+        </div>
+        <div class="selected-apps" id="selectedAppsList">
+          <div class="empty-tip">尚未添加应用（点击右上角「选择已装应用」或下方手动输入包名）</div>
+        </div>
+
+        <div class="manual-add-row">
+          <input type="text" id="manualPkgInput" class="text-input" placeholder="手动输入包名，如 com.miHoYo.Yuanshen" />
+          <button class="btn ghost sm" id="manualAddBtn">添加</button>
+        </div>
+
+        <!-- Expandable Installed Apps Picker -->
+        <div class="picker-box" id="appPickerBox">
+          <input type="search" id="appSearchInput" class="text-input" placeholder="搜索应用名称或包名..." />
+          <div class="picker-list" id="appPickerList">
+            <div class="empty-tip">点击「选择已装应用」加载列表</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="range-group compact">
+        <div class="range-head">
+          <span>旁路最低电量门槛</span>
+          <strong id="bypassSocText">20%</strong>
+        </div>
+        <input type="range" id="bypassSocSlider" min="15" max="80" step="5" value="20" />
+      </div>
+    </section>
+
+    <!-- Live Diagnostics & Logs -->
+    <section class="card">
+      <div class="tab-bar">
+        <button class="tab active" data-tab="voters">实时 Voter 仲裁</button>
+        <button class="tab" data-tab="logs">运行日志</button>
+      </div>
+
+      <div class="diag-meta" id="diagMeta">原生C事件引擎 · 真实内存 -- MB · CPU上限 --/-- MHz</div>
+
+      <div class="tab-panel active" id="panel-voters">
+        <pre class="console" id="votersPre">加载中...</pre>
+      </div>
+
+      <div class="tab-panel" id="panel-logs">
+        <pre class="console" id="logsPre">加载中...</pre>
+        <div class="log-actions">
+          <button class="btn ghost sm" id="refreshLogsBtn">刷新日志</button>
+          <button class="btn ghost sm" id="clearLogsBtn">清空日志</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="footerVer">Galaxy FastCharge v1.4.0</span> · <span id="lastUpdate">--:--:--</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js?v=140"></script>
+</body>
+</html>
